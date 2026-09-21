@@ -1,0 +1,71 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f5f5f5;
+    color: #222;
+}
+.menu {
+    background: #2c3e50;
+    padding: 10px 16px;
+}
+.menu a {
+    color: #ecf0f1;
+    margin-right: 16px;
+    text-decoration: none;
+    font-weight: bold;
+}
+.menu a:hover {
+    text-decoration: underline;
+}
+.content {
+    padding: 16px 20px;
+}
+h1, h2 {
+    margin-top: 0;
+}
+table.data {
+    border-collapse: collapse;
+    width: 100%;
+    background: #fff;
+}
+table.data th, table.data td {
+    border: 1px solid #ccc;
+    padding: 6px 8px;
+    font-size: 13px;
+}
+table.data th {
+    background: #e8eef5;
+}
+table.data tr:nth-child(even) {
+    background: #fafafa;
+}
+.error {
+    color: #c0392b;
+    font-weight: bold;
+}
+.info {
+    color: #276749;
+}
+.form-grid label {
+    display: inline-block;
+    width: 220px;
+    margin-top: 6px;
+}
+.form-grid input, .form-grid select, .form-grid textarea {
+    margin-top: 6px;
+    min-width: 220px;
+}
+.section {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 12px;
+    margin-bottom: 14px;
+}
+.btn {
+    margin-right: 6px;
+    margin-top: 8px;
+}
+.pager {
+    margin-top: 10px;
+}

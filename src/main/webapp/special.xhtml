@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Спец. операции</title>
+    <h:outputStylesheet name="css/style.css"/>
+</h:head>
+<h:body>
+    <div class="menu">
+        <h:link value="Список" outcome="/index"/>
+        <h:link value="Создать" outcome="/create"/>
+        <h:link value="Спец. операции" outcome="/special"/>
+    </div>
+
+    <div class="content">
+        <h1>Спец. операции</h1>
+        <h:messages styleClass="error"/>
+        <h:outputText value="#{specialBean.info}" styleClass="info" rendered="#{not empty specialBean.info}"/>
+
+        <h:form>
+            <div class="section">
+                <h2>1. name содержит</h2>
+                <h:inputText value="#{specialBean.namePart}"/>
+                <h:commandButton value="Найти" action="#{specialBean.findName}" styleClass="btn"/>
+                <h:dataTable value="#{specialBean.byName}" var="lw" styleClass="data"
+                             rendered="#{not empty specialBean.byName}">
+                    <h:column><f:facet name="header">id</f:facet>#{lw.id}</h:column>
+                    <h:column><f:facet name="header">name</f:facet>#{lw.name}</h:column>
+                    <h:column><f:facet name="header">difficulty</f:facet>#{lw.difficulty}</h:column>
+                </h:dataTable>
+            </div>
+
+            <div class="section">
+                <h2>2. description начинается с</h2>
+                <h:inputText value="#{specialBean.descStart}"/>
+                <h:commandButton value="Найти" action="#{specialBean.findDesc}" styleClass="btn"/>
+                <h:dataTable value="#{specialBean.byDesc}" var="lw" styleClass="data"
+                             rendered="#{not empty specialBean.byDesc}">
+                    <h:column><f:facet name="header">id</f:facet>#{lw.id}</h:column>
+                    <h:column><f:facet name="header">name</f:facet>#{lw.name}</h:column>
+                    <h:column><f:facet name="header">description</f:facet>#{lw.description}</h:column>
+                </h:dataTable>
+            </div>
+
+            <div class="section">
+                <h2>3. уникальные personalQualitiesMinimum</h2>
+                <h:commandButton value="Показать" action="#{specialBean.loadPq}" styleClass="btn"/>
+                <h:dataTable value="#{specialBean.pqMins}" var="v" styleClass="data"
+                             rendered="#{not empty specialBean.pqMins}">
+                    <h:column><f:facet name="header">value</f:facet>#{v}</h:column>
+                </h:dataTable>
+            </div>
+
+            <div class="section">
+                <h2>4. понизить difficulty</h2>
+                id: <h:inputText value="#{specialBean.lowerId}" size="6"/>
+                шагов: <h:inputText value="#{specialBean.steps}" size="4"/>
+                <h:commandButton value="Ок" action="#{specialBean.lowerDiff}" styleClass="btn"/>
+            </div>
+
+            <div class="section">
+                <h2>5. 10 самых сложных к дисциплине</h2>
+                <h:selectOneMenu value="#{specialBean.discId}">
+                    <f:selectItem itemValue="#{null}" itemLabel="--"/>
+                    <f:selectItems value="#{specialBean.discs}" var="d"
+                                   itemValue="#{d.id}" itemLabel="#{d.id}: #{d.name}"/>
+                </h:selectOneMenu>
+                <h:commandButton value="Ок" action="#{specialBean.addHardest}" styleClass="btn"/>
+            </div>
+        </h:form>
+    </div>
+</h:body>
+</html>
