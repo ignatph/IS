@@ -71,7 +71,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION lower_diff(p_id INTEGER, p_steps INTEGER)
-RETURNS VOID AS $$
+RETURNS VARCHAR AS $$
 DECLARE
     cur VARCHAR(32);
     levels TEXT[] := ARRAY['EASY', 'HARD', 'VERY_HARD', 'INSANE', 'HOPELESS'];
@@ -82,15 +82,17 @@ BEGIN
         RAISE EXCEPTION 'steps >= 0';
     END IF;
     SELECT difficulty INTO cur FROM lab_work WHERE id = p_id;
-    IF cur IS NULL THEN
+    IF NOT FOUND OR cur IS NULL THEN
         RAISE EXCEPTION 'not found %', p_id;
     END IF;
     idx := array_position(levels, cur);
     IF idx IS NULL THEN
         RAISE EXCEPTION 'bad difficulty %', cur;
     END IF;
+    -- EASY=1 ... HOPELESS=5; «понизить» = сдвиг к EASY
     new_idx := GREATEST(1, idx - p_steps);
     UPDATE lab_work SET difficulty = levels[new_idx] WHERE id = p_id;
+    RETURN levels[new_idx];
 END;
 $$ LANGUAGE plpgsql;
 

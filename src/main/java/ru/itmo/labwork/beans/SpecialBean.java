@@ -72,8 +72,8 @@ public class SpecialBean implements Serializable {
             if (lowerId == null) {
                 throw new IllegalArgumentException("укажи id");
             }
-            service.lowerDiff(lowerId, steps);
-            info = "ok, id=" + lowerId + " steps=" + steps;
+            String now = service.lowerDiff(lowerId, steps);
+            info = "id=" + lowerId + ", difficulty=" + now + ", steps=" + steps;
         } catch (Exception e) {
             err(e);
         }

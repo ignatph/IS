@@ -129,8 +129,8 @@ public class LabWorkService {
         return special.uniqPqMin();
     }
 
-    public void lowerDiff(Integer id, int steps) {
-        special.lowerDiff(id, steps);
+    public String lowerDiff(Integer id, int steps) {
+        return special.lowerDiff(id, steps);
     }
 
     public void addHardest(Integer discId) {
