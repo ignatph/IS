@@ -6,3 +6,6 @@ target/
 *.log
 .DS_Store
 tools/
+/jmeter/*.properties
+/jmeter/*.jtl
+/jmeter/results/

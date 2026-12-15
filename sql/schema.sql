@@ -42,7 +42,6 @@ CREATE TABLE IF NOT EXISTS lab_work (
     author_id                   INTEGER NOT NULL REFERENCES person(id) ON DELETE CASCADE
 );
 
--- Версии для оптимистической блокировки, в том числе в уже созданных таблицах.
 ALTER TABLE location ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE coordinates ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE discipline ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0;
@@ -95,7 +94,6 @@ BEGIN
     IF idx IS NULL THEN
         RAISE EXCEPTION 'bad difficulty %', cur;
     END IF;
-    -- EASY=1 ... HOPELESS=5; «понизить» = сдвиг к EASY
     new_idx := GREATEST(1, idx - p_steps);
     UPDATE lab_work
     SET difficulty = levels[new_idx], version = version + 1
@@ -121,3 +119,20 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql;
+
+CREATE TABLE IF NOT EXISTS app_user (
+    login VARCHAR(64) PRIMARY KEY,
+    password_hash VARCHAR(128) NOT NULL,
+    role VARCHAR(10) NOT NULL CHECK (role IN ('USER','ADMIN'))
+);
+
+CREATE TABLE IF NOT EXISTS import_operation (
+    id BIGSERIAL PRIMARY KEY,
+    initiated_by VARCHAR(64) NOT NULL REFERENCES app_user(login),
+    started_at TIMESTAMPTZ NOT NULL,
+    status VARCHAR(16) NOT NULL,
+    added_count INTEGER,
+    detail VARCHAR(500),
+    CHECK ((status = 'SUCCESS' AND added_count IS NOT NULL AND added_count > 0)
+        OR (status IN ('RUNNING','FAILED') AND added_count IS NULL))
+);

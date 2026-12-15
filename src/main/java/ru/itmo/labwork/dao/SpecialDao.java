@@ -57,7 +57,6 @@ public class SpecialDao {
         invalidateLabWorkCache();
     }
 
-    /** native SQL обходит JPA — без этого список показывает старый difficulty */
     private void invalidateLabWorkCache() {
         em.clear();
         em.getEntityManagerFactory().getCache().evict(LabWork.class);

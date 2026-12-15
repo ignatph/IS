@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets" xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Вход в LabWork · LabWork</title>
+    <h:outputStylesheet name="css/style.css"/>
+</h:head>
+<h:body>
+
+    <main class="content login">
+        <h1>Вход в LabWork</h1>
+        <h:messages styleClass="error"/>
+        <h:form id="auth" styleClass="section">
+            <h:outputLabel for="login" value="Логин"/>
+            <h:inputText id="login" value="#{loginBean.login}" required="true" requiredMessage="Введите логин"/>
+            <h:outputLabel for="password" value="Пароль"/>
+            <h:inputSecret id="password" value="#{loginBean.password}" required="true" requiredMessage="Введите пароль"/>
+            <h:commandButton id="submit" value="Войти" action="#{loginBean.signIn}" styleClass="primary"/>
+        </h:form>
+    </main>
+</h:body>
+</html>

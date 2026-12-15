@@ -11,6 +11,8 @@ import javax.persistence.EntityManager;
 import javax.persistence.OptimisticLockException;
 import javax.persistence.PersistenceContext;
 import java.util.List;
+import java.util.Objects;
+import javax.persistence.LockModeType;
 
 @Stateless
 public class LabWorkService {
@@ -63,7 +65,22 @@ public class LabWorkService {
         return dao.find(id);
     }
 
+    public void createImported(LabWork lw) {
+        dao.lockWrites();
+        check(lw);
+        Discipline incoming = lw.getDiscipline();
+        Discipline existing = findDisciplineByName(incoming.getName());
+        if (existing != null) {
+            if (!Objects.equals(existing.getSelfStudyHours(), incoming.getSelfStudyHours())) {
+                throw new IllegalArgumentException("Для этой дисциплины указано другое количество часов.");
+            }
+            lw.setDiscipline(existing);
+        }
+        insert(lw);
+    }
+
     public void create(LabWork lw) {
+        dao.lockWrites();
         if (lw.getCoordinates() != null && lw.getCoordinates().getId() != null) {
             Coordinates c = em.find(Coordinates.class, lw.getCoordinates().getId());
             if (c == null) throw new IllegalArgumentException("Координаты не найдены");
@@ -85,20 +102,60 @@ public class LabWorkService {
             lw.getAuthor().setLocation(loc);
         }
         check(lw);
+        checkDiscipline(lw.getDiscipline());
+        insert(lw);
+    }
+
+    private void insert(LabWork lw) {
+        checkWorkName(lw);
         dao.create(lw);
+        em.flush();
+    }
+
+    private Discipline findDisciplineByName(String name) {
+        List<Discipline> matches = dao.disciplinesNamed(name);
+        if (matches.size() > 1) {
+            throw new IllegalArgumentException("Найдено несколько дисциплин с таким названием.");
+        }
+        return matches.isEmpty() ? null : matches.get(0);
+    }
+
+    private void checkDiscipline(Discipline discipline) {
+        Discipline other = findDisciplineByName(discipline.getName());
+        if (other != null && !other.getId().equals(discipline.getId())) {
+            throw new IllegalArgumentException("Дисциплина уже существует. Выберите её из списка.");
+        }
+    }
+
+    private void checkWorkName(LabWork lw) {
+        Integer disciplineId = lw.getDiscipline().getId();
+        if (disciplineId != null && dao.nameTaken(lw.getName(), disciplineId, lw.getId())) {
+            throw new IllegalArgumentException("Работа с таким названием уже есть в дисциплине.");
+        }
+    }
+
+    private LabWork current(Integer id, long expectedVersion) {
+        LabWork work = dao.find(id);
+        if (work == null) throw new IllegalArgumentException("Работа уже удалена. Вернитесь к списку.");
+        if (work.getVersion() != expectedVersion)
+            throw new IllegalArgumentException("Данные уже изменились. Откройте форму заново.");
+        return work;
     }
 
     public LabWork update(LabWork lw) {
-        if (dao.find(lw.getId()) == null) throw new IllegalArgumentException("Работа уже удалена. Вернитесь к списку.");
+        dao.lockWrites();
+        current(lw.getId(), lw.getVersion());
         check(lw);
-        return dao.update(lw);
+        checkDiscipline(lw.getDiscipline());
+        checkWorkName(lw);
+        LabWork updated = dao.update(lw);
+        em.lock(updated, LockModeType.OPTIMISTIC_FORCE_INCREMENT);
+        return updated;
     }
 
-    public LabWork delete(Integer id) {
-        LabWork lw = dao.find(id);
-        if (lw == null) {
-            throw new IllegalArgumentException("нет объекта id=" + id);
-        }
+    public LabWork delete(Integer id, long expectedVersion) {
+        dao.lockWrites();
+        LabWork lw = current(id, expectedVersion);
 
         Integer authorId = lw.getAuthor() != null ? lw.getAuthor().getId() : null;
         Integer locId = (lw.getAuthor() != null && lw.getAuthor().getLocation() != null)
@@ -186,11 +243,15 @@ public class LabWorkService {
     }
 
     public String lowerDiff(Integer id, int steps) {
+        dao.lockWrites();
         return special.lowerDiff(id, steps);
     }
 
     public void addHardest(Integer discId) {
+        dao.lockWrites();
         special.addHardest(discId);
+        if (dao.hasDuplicateNames(discId))
+            throw new IllegalArgumentException("Перенос создаст одинаковые названия работ в дисциплине.");
     }
 
     private void check(LabWork lw) {
@@ -198,7 +259,7 @@ public class LabWorkService {
             throw new IllegalArgumentException("name пустой");
         }
         if (lw.getCoordinates() == null || lw.getCoordinates().getX() == null
-                || lw.getCoordinates().getY() == null) {
+                || lw.getCoordinates().getY() == null || !Float.isFinite(lw.getCoordinates().getY())) {
             throw new IllegalArgumentException("нужны coordinates x,y");
         }
         if (lw.getDifficulty() == null) {
@@ -209,10 +270,13 @@ public class LabWorkService {
                 || lw.getDiscipline().getName().trim().isEmpty()) {
             throw new IllegalArgumentException("нужна discipline");
         }
+        lw.setName(lw.getName().trim());
+        lw.getDiscipline().setName(lw.getDiscipline().getName().trim());
         if (!Double.isFinite(lw.getMinimalPoint()) || lw.getMinimalPoint() <= 0) {
             throw new IllegalArgumentException("minimalPoint > 0");
         }
-        if (lw.getPersonalQualitiesMinimum() != null && (!Float.isFinite(lw.getPersonalQualitiesMinimum()) || lw.getPersonalQualitiesMinimum() <= 0)) {
+        Float minimum = lw.getPersonalQualitiesMinimum();
+        if (minimum != null && (!Float.isFinite(minimum) || minimum <= 0)) {
             throw new IllegalArgumentException("pqMin > 0 или null");
         }
         if (!Double.isFinite(lw.getPersonalQualitiesMaximum()) || lw.getPersonalQualitiesMaximum() <= 0) {
@@ -231,7 +295,8 @@ public class LabWorkService {
         }
         if (lw.getAuthor().getLocation() != null) {
             Location loc = lw.getAuthor().getLocation();
-            if (loc.getX() == null || loc.getY() == null || loc.getZ() == null) {
+            if (loc.getX() == null || loc.getY() == null || loc.getZ() == null
+                    || !Float.isFinite(loc.getX()) || !Double.isFinite(loc.getY()) || !Double.isFinite(loc.getZ())) {
                 throw new IllegalArgumentException("location: нужны x,y,z");
             }
         }

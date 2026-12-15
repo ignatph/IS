@@ -1,6 +1,7 @@
 package ru.itmo.labwork.dao;
 
 import ru.itmo.labwork.model.LabWork;
+import ru.itmo.labwork.model.Discipline;
 
 import javax.ejb.Stateless;
 import javax.persistence.EntityManager;
@@ -13,6 +14,29 @@ public class LabWorkDao {
 
     @PersistenceContext(unitName = "labworkPU")
     private EntityManager em;
+
+    public void lockWrites() {
+        em.createNativeQuery("DO $$ BEGIN PERFORM pg_advisory_xact_lock(96900705); END $$")
+                .executeUpdate();
+    }
+
+    public List<Discipline> disciplinesNamed(String name) {
+        return em.createQuery("SELECT d FROM Discipline d WHERE LOWER(TRIM(d.name)) = LOWER(:name)", Discipline.class)
+                .setParameter("name", name.trim()).setMaxResults(2).getResultList();
+    }
+
+    public boolean nameTaken(String name, Integer disciplineId, Integer exceptId) {
+        return em.createQuery("SELECT COUNT(l) FROM LabWork l WHERE l.discipline.id = :disc "
+                + "AND LOWER(TRIM(l.name)) = LOWER(:name) AND l.id <> :exceptId", Long.class)
+                .setParameter("disc", disciplineId).setParameter("name", name.trim())
+                .setParameter("exceptId", exceptId == null ? 0 : exceptId).getSingleResult() > 0;
+    }
+
+    public boolean hasDuplicateNames(Integer disciplineId) {
+        return !em.createNativeQuery("SELECT 1 FROM lab_work WHERE discipline_id = ?1 "
+                + "GROUP BY lower(trim(name)) HAVING count(*) > 1")
+                .setParameter(1, disciplineId).setMaxResults(1).getResultList().isEmpty();
+    }
 
     public LabWork find(Integer id) {
         return em.find(LabWork.class, id);

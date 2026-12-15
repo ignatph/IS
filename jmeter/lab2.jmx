@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='utf-8'?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="LabWork. ЛР2" enabled="true">
+      <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
+    </TestPlan>
+    <hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Подготовка" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">stoptestnow</stringProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Общий барьер" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">setup</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+      </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Два пользователя" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">stoptestnow</stringProp>
+        <stringProp name="ThreadGroup.num_threads">2</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Вход" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">login</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Одновременный импорт и свои операции" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">import</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Два файла с одинаковой работой" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">duplicateImport</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Откат по ошибке во второй записи" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">rollback</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Неверный JSON и повтор внутри файла" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">invalid</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Создание дубликата" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">create</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Обновление общей работы" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">edit</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Удаление общей работы" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">delete</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="Изменение одновременно с удалением" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">mixed</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="История администратора" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="filename">scenario.groovy</stringProp>
+          <stringProp name="parameters">admin</stringProp>
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script" />
+        </JSR223Sampler>
+        <hashTree />
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

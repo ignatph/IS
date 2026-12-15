@@ -1,0 +1,14 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+    <nav class="menu">
+        <h:link value="Список" outcome="/index"/>
+        <h:link value="Создать" outcome="/create"/>
+        <h:link value="Спец. операции" outcome="/special"/>
+        <h:link value="Импорт" outcome="/import"/>
+        <h:link value="История импорта" outcome="/history"/>
+        <h:form id="account">
+            <h:outputText value="#{sessionScope.account}"/>
+            <h:commandLink value="Выйти" action="#{loginBean.signOut}"/>
+        </h:form>
+    </nav>
+</ui:composition>

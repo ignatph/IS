@@ -15,21 +15,17 @@
 <h:body>
 
 
-    <div class="menu">
-        <h:link value="Список" outcome="/index"/>
-        <h:link value="Создать" outcome="/create"/>
-        <h:link value="Спец. операции" outcome="/special"/>
-    </div>
+    <ui:include src="/WEB-INF/includes/menu.xhtml"/>
 
     <div class="content">
         <dialog id="editDialog" class="edit-dialog" aria-labelledby="editTitle">
         <h1 id="editTitle">Изменить работу №#{editBean.id}</h1>
         <ui:include src="/WEB-INF/includes/deletion-notice.xhtml"/>
         <h:messages styleClass="error"/>
-        <h:form styleClass="form-grid" rendered="#{editBean.labWork != null}">
+        <h:form id="work" styleClass="form-grid" rendered="#{editBean.labWork != null}">
             <ui:include src="/WEB-INF/includes/labwork-form.xhtml"/>
             <div>
-                <h:commandButton value="Сохранить" action="#{editBean.save}" styleClass="btn"/>
+                <h:commandButton id="save" value="Сохранить" action="#{editBean.save}" styleClass="btn"/>
                 <h:commandButton value="Отмена" action="#{editBean.cancel}" immediate="true" styleClass="btn"/>
             </div>
         </h:form>

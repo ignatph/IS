@@ -1,0 +1,219 @@
+\documentclass[a4paper,12pt]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{russian}
+\setotherlanguage{english}
+\setmainfont[BoldFont=cmunbx.otf]{cmunrm.otf}
+\setsansfont{cmunss.otf}
+\setmonofont{cmuntt.otf}
+\newfontfamily\cyrillicfont[BoldFont=cmunbx.otf]{cmunrm.otf}
+\newfontfamily\cyrillicfontsf{cmunss.otf}
+\newfontfamily\cyrillicfonttt{cmuntt.otf}
+
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta,shapes.multipart}
+
+\geometry{left=2.5cm,right=2cm,top=2cm,bottom=2cm}
+\onehalfspacing
+\setlength{\emergencystretch}{2em}
+
+\hypersetup{hidelinks,hypertexnames=false}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+
+\begin{center}
+\vspace*{1.5cm}
+\large{Университет ИТМО}\\[0.4em]
+\large{Факультет программной инженерии и компьютерной техники}\\[0.4em]
+\large{Направление подготовки: 09.03.04 Программная инженерия}
+
+\vspace{4.5cm}
+
+\large{Лабораторная работа № 2\\[0.3em]
+по дисциплине Информационные системы\\[0.8em]
+Вариант 96900705}
+\end{center}
+
+\vfill
+
+\normalsize
+\begin{flushright}
+Выполнил:\\
+Пахомов Игнат
+\par\vspace{1.2em}
+Преподаватель:\\
+Бострикова Дарья Константиновна
+\end{flushright}
+
+\vfill
+
+\begin{center}
+г.~Санкт-Петербург\\[0.5em]
+2026~г.
+\end{center}
+\vspace*{1cm}
+
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Текст задания}
+
+Доработать ИС из ЛР1 следующим образом.
+
+\begin{enumerate}[leftmargin=*,itemsep=3pt,parsep=0pt,topsep=2pt]
+  \item Добавить в систему возможность массового добавления объектов при помощи импорта файла. Формат для импорта необходимо согласовать с преподавателем. Импортируемый файл должен загружаться на сервер через интерфейс разработанного веб-приложения.
+  \item При реализации логики импорта объектов необходимо реализовать транзакцию таким образом, чтобы в случае возникновения ошибок при импорте не был создан ни один объект.
+  \item При импорте должна быть реализована проверка пользовательского ввода в соответствии с ограничениями предметной области из ЛР1.
+  \item При наличии вложенных объектов в основной объект из ЛР1 необходимо задавать значения полей вложенных объектов в той же записи, что и основной объект.
+  \item Необходимо добавить в систему интерфейс для отображения истории импорта (обычный пользователь видит только операции импорта, запущенные им, администратор — все операции).
+  \item В истории должны отображаться ID операции, статус её завершения, пользователь, который её запустил, число добавленных объектов в операции (только для успешно завершённых).
+  \item Согласовать с преподавателем и добавить в модель из первой лабораторной новые ограничения уникальности, проверяемые на программном уровне. Эти новые ограничения должны быть реализованы в рамках бизнес-логики приложения и не должны быть отображены или реализованы в БД.
+  \item Реализовать сценарий с использованием Apache JMeter, имитирующий одновременную работу нескольких пользователей с ИС, и проверить корректность изоляции транзакций, используемых в ЛР. По итогам исследования поведения системы при её одновременном использовании несколькими пользователями изменить уровень изоляции транзакций там, где это требуется. Обосновать изменения.
+  \item Реализованный сценарий должен покрывать создание, редактирование, удаление и импорт объектов.
+  \item Реализованный сценарий должен проверять корректность поведения системы при попытке нескольких пользователей обновить и/или удалить один и тот же объект (например, двух администраторов).
+  \item Проверить соблюдение ограничений уникальности при одновременной попытке нескольких пользователей создать объект с одним и тем же уникальным значением.
+\end{enumerate}
+
+\clearpage
+\section{UML-диаграмма пакетов}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, minimum width=2.6cm, minimum height=0.9cm, font=\small},
+  arr/.style={-Stealth}
+]
+  \node[box] (web) {webapp};
+  \node[box, right=1cm of web] (beans) {beans};
+  \node[box, right=1cm of beans] (service) {service};
+  \node[box, right=1cm of service] (dao) {dao};
+  \node[box, below=1cm of service] (model) {model};
+  \node[box, below=1cm of dao] (sql) {sql};
+  \draw[arr] (web) -- (beans);
+  \draw[arr] (beans) -- (service);
+  \draw[arr] (service) -- (dao);
+  \draw[arr] (service) -- (model);
+  \draw[arr] (beans) |- (model);
+  \draw[arr] (dao) -- (model);
+  \draw[arr] (dao) -- (sql);
+  \draw[arr] (beans.north) -- ++(0,0.5) -| (dao.north);
+\end{tikzpicture}
+\caption{Диаграмма пакетов}
+\end{figure}
+
+Страницы JSF вызывают методы бинов из пакета \texttt{beans}. В пакете \texttt{service} находятся проверки и логика импорта, в \texttt{dao} --- запросы к БД, в \texttt{model} --- сущности JPA.
+
+\section{UML-диаграмма классов}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  class/.style={draw, rectangle split, rectangle split parts=2, align=left,
+                text width=3.8cm, inner sep=4pt, font=\footnotesize\ttfamily},
+  arr/.style={-Stealth}
+]
+  \node[class, text width=4.65cm] (work) {LabWork\nodepart{second}
+    id, version, name\\creationDate\\description\\difficulty\\minimalPoint\\personalQualitiesMinimum\\personalQualitiesMaximum};
+  \node[class, left=1.4cm of work] (coords) {Coordinates\nodepart{second}x, y};
+  \node[class, right=1.4cm of work] (disc) {Discipline\nodepart{second}name\\selfStudyHours};
+  \node[class, below=1.0cm of work] (author) {Person\nodepart{second}name, height\\eyeColor, hairColor\\nationality};
+  \node[class, right=1.5cm of author] (loc) {Location\nodepart{second}x, y, z, name};
+  \node[class, below=1cm of author] (op) {ImportOperation\nodepart{second}id, login, startedAt\\status, addedCount\\detail};
+  \node[class, left=1.5cm of op] (user) {AppUser\nodepart{second}login, passwordHash\\role};
+  \draw[arr] (work) -- node[above]{\scriptsize 1 : 1} (coords);
+  \draw[arr] (work) -- node[above]{\scriptsize * : 1} (disc);
+  \draw[arr] (work) -- node[right]{\scriptsize * : 1} (author);
+  \draw[arr] (author) -- node[above]{\scriptsize * : 0..1} (loc);
+  \draw (user) -- node[above]{\scriptsize 1 : *} (op);
+\end{tikzpicture}
+\caption{Классы предметной области и история импорта}
+\end{figure}
+
+\clearpage
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  class/.style={draw, rectangle split, rectangle split parts=2, align=left,
+                text width=4.3cm, inner sep=4pt, font=\footnotesize\ttfamily},
+  arr/.style={-Stealth}
+]
+  \node[class] (bean) {ImportBean\nodepart{second}upload(), getHistory()};
+  \node[class, right=0.95cm of bean] (service) {ImportService\nodepart{second}upload(file, login)};
+  \node[class, right=0.95cm of service] (parser) {ImportParser\nodepart{second}read(input), map(row)};
+  \node[class, below=1.1cm of bean] (history) {ImportOperationDao\nodepart{second}start(), succeed()\\fail(), history()};
+  \node[class, below=1.1cm of service, text width=4.65cm] (tx) {ImportTransactionService\nodepart{second}save(id, rows)};
+  \node[class, below=1.1cm of parser] (work) {LabWorkService\nodepart{second}createImported()\\create(), update()\\delete()};
+  \node[class, below=1.1cm of work] (dao) {LabWorkDao\nodepart{second}lockWrites()\\disciplinesNamed()\\nameTaken()};
+  \node[class, below=1.1cm of history] (login) {LoginBean\nodepart{second}signIn(), signOut()};
+  \node[class, below=1.1cm of tx] (auth) {AuthService\nodepart{second}authenticate()};
+  \draw[arr] (bean) -- (service);
+  \draw[arr] (bean) -- (history);
+  \draw[arr] (service) -- (parser);
+  \draw[arr] (service) -- (tx);
+  \draw[arr] (service.south west) -- (history.north east);
+  \draw[arr] (tx.north east) -- (parser.south west);
+  \draw[arr] (tx) -- (history);
+  \draw[arr] (tx) -- (work);
+  \draw[arr] (work) -- (dao);
+  \draw[arr] (login) -- (auth);
+\end{tikzpicture}
+\caption{Классы для входа в систему и импорта работ}
+\end{figure}
+
+\section{Исходный код}
+
+К отчёту приложен архив \texttt{labwork-laba2.zip}. Сценарий JMeter находится в каталоге \texttt{jmeter}, пример файла --- в \texttt{src/main/webapp/example.json}.
+
+\section{Реализация}
+
+Пользователь входит в систему и загружает JSON-файл. Каждый элемент массива содержит работу, координаты, дисциплину и автора. Локацию автора можно не указывать. При импорте действуют те же проверки, что и при заполнении формы.
+
+Название дисциплины уникально. В одной дисциплине нельзя создать две работы с одинаковым названием. Регистр букв и пробелы по краям не учитываются. Если дисциплина уже есть, количество часов в файле должно совпасть с данными в БД.
+
+До чтения файла система создаёт запись в истории. Все работы и результат успешного импорта сохраняются в одной транзакции. При ошибке изменения откатываются. Затем в отдельной транзакции сохраняются причина ошибки и номер записи, если он известен.
+
+Пользователь видит свои операции, администратор --- все. В истории указаны номер операции, время, логин и статус. Число работ выводится только для успешного импорта.
+
+\clearpage
+\section{Проверка изоляции транзакций}
+
+В Apache JMeter запущены два потока с разными учётными записями. Перед отправкой запросов оба потока ждут друг друга. После выполнения запросов проверяются список работ и история импорта.
+
+В первом опыте два пользователя одновременно загружали разные работы по одной новой дисциплине. В каждом файле было две работы.
+
+\begin{center}
+\begin{tabular}{|p{5.1cm}|p{9.3cm}|}
+\hline
+Условия опыта & Результат \\
+\hline
+READ COMMITTED\newline без блокировки & Созданы две дисциплины с одинаковым названием. \\
+\hline
+SERIALIZABLE\newline без блокировки & PostgreSQL отменил один импорт из-за конфликта сериализации. \\
+\hline
+READ COMMITTED\newline с блокировкой & Добавлены четыре работы и одна дисциплина. \\
+\hline
+\end{tabular}
+\end{center}
+
+Для записи оставлен уровень READ COMMITTED. Перед проверкой уникальности приложение получает транзакционную блокировку \texttt{pg\_advisory\_xact\_lock}. Второй запрос ждёт завершения первого и видит созданную дисциплину. Пока идёт импорт, другие операции записи тоже ждут.
+
+При одновременном создании одной и той же работы сохранилась только одна запись. При редактировании и удалении проверяется версия объекта, с которой пользователь открыл форму. В каждой паре запросов прошёл один, второй пользователь получил сообщение о конфликте.
+
+Для проверки отката во второй записи файла указали отрицательный рост автора. Первая работа тоже не сохранилась. В истории осталась операция со статусом «Ошибка» без числа добавленных работ.
+
+\section{Выводы}
+
+В систему добавлены импорт работ из JSON и история операций. Проверка в JMeter показала, что блокировка исключает дубликаты при одновременной записи, а проверка версии защищает от потери изменений. Итоговый прогон JMeter завершился без ошибок.
+
+\end{document}

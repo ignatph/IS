@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets" xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>Импорт работ · LabWork</title>
+    <h:outputStylesheet name="css/style.css"/>
+</h:head>
+<h:body>
+    <ui:include src="/WEB-INF/includes/menu.xhtml"/>
+    <main class="content import">
+        <h1>Импорт работ</h1>
+        <h:messages styleClass="error"/>
+        <h:form id="upload" enctype="multipart/form-data" styleClass="section">
+            <h:outputLabel for="file" value="Файл JSON до 5 МБ"/>
+            <h:inputFile id="file" value="#{importBean.file}" required="true" requiredMessage="Выберите файл JSON."/>
+            <h:commandButton id="submit" value="Импортировать" action="#{importBean.upload}" styleClass="primary"/>
+        </h:form>
+        <p>Укажите координаты, дисциплину и автора внутри каждой работы. ID и дату система заполнит сама.</p>
+        <p>Для существующей дисциплины часы должны совпадать. Если хотя бы одна запись неверна, весь импорт отменится.</p>
+        <a href="#{request.contextPath}/example.json" download="example.json">Скачать пример на две работы</a>
+    </main>
+</h:body>
+</html>

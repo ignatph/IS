@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets" xmlns:f="http://xmlns.jcp.org/jsf/core">
+<h:head>
+    <title>История импорта · LabWork</title>
+    <h:outputStylesheet name="css/style.css"/>
+</h:head>
+<h:body>
+    <ui:include src="/WEB-INF/includes/menu.xhtml"/>
+    <main class="content history">
+        <h1>История импорта</h1>
+        <h:messages styleClass="error"/>
+        <h:panelGroup rendered="#{empty importBean.history}">Нет операций импорта.</h:panelGroup>
+        <h:dataTable id="history" styleClass="data" value="#{importBean.history}" var="op" rendered="#{not empty importBean.history}">
+            <h:column><f:facet name="header">ID</f:facet>#{op.id}</h:column>
+            <h:column><f:facet name="header">Начало (МСК)</f:facet>
+                <h:outputText value="#{op.startedAt}"><f:convertDateTime pattern="dd.MM.yyyy HH:mm:ss" timeZone="Europe/Moscow"/></h:outputText>
+            </h:column>
+            <h:column><f:facet name="header">Пользователь</f:facet><h:outputText value="#{op.login}"/></h:column>
+            <h:column><f:facet name="header">Статус</f:facet>
+                <h:outputText value="#{op.status.label}" styleClass="#{op.status}"/>
+            </h:column>
+            <h:column><f:facet name="header">Добавлено работ</f:facet><h:outputText value="#{op.addedCount}"/></h:column>
+            <h:column><f:facet name="header">Причина ошибки</f:facet><h:outputText value="#{op.detail}"/></h:column>
+        </h:dataTable>
+    </main>
+</h:body>
+</html>

@@ -60,7 +60,7 @@ public class DeleteBean implements Serializable {
     public String delete() {
         try {
             if (labWork == null) throw new IllegalArgumentException("Работа не загружена.");
-            LabWork deleted = service.delete(id);
+            LabWork deleted = service.delete(labWork.getId(), labWork.getVersion());
             service.rememberDeletion(deleted);
             return "/index.xhtml?faces-redirect=true";
         } catch (Exception e) { error(LabWorkService.errorMessage(e)); return null; }

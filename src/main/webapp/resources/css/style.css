@@ -40,7 +40,7 @@ table.data th {
 table.data tr:nth-child(even) {
     background: #fafafa;
 }
-.error {
+.history .FAILED, .error {
     color: #c0392b;
     font-weight: bold;
 }
@@ -48,7 +48,7 @@ ul.error {
     list-style: none;
     padding-left: 0;
 }
-.info {
+.history .SUCCESS, .info {
     color: #276749;
 }
 .form-grid label {
@@ -76,3 +76,15 @@ ul.error {
 
 .edit-dialog { width: min(900px, 90vw); max-height: 85vh; overflow-y: auto; border: 1px solid #8293a4; border-radius: 8px; }
 .edit-dialog::backdrop { background: rgba(20, 30, 40, .5); }
+
+.menu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: white; }
+.menu form { margin-left: auto; }
+.menu form a { margin-left: 16px; }
+.login, .import { margin: 5vh auto; max-width: 640px; line-height: 1.5; }
+.login { max-width: 360px; }
+.login form, .import form { display: grid; gap: 12px; border-radius: 8px; padding: 24px; }
+.login input, .import input { padding: 9px; font-size: 16px; min-width: 0; }
+.primary { background: #225986; color: white; border: none; border-radius: 4px; cursor: pointer; }
+.primary:hover { background: #193f5d; }
+.history { overflow-x: auto; }
+.history td { overflow-wrap: anywhere; }

@@ -16,6 +16,9 @@
         <class>ru.itmo.labwork.model.Location</class>
         <class>ru.itmo.labwork.model.DateConv</class>
 
+        <class>ru.itmo.labwork.model.ImportOperation</class>
+        <class>ru.itmo.labwork.model.AppUser</class>
+
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
         <shared-cache-mode>NONE</shared-cache-mode>

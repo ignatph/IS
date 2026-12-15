@@ -1,0 +1,56 @@
+[
+  {
+    "name": "Транзакции",
+    "description": null,
+    "coordinates": {
+      "x": 1,
+      "y": 1.5
+    },
+    "difficulty": "HARD",
+    "discipline": {
+      "name": "Информационные системы",
+      "selfStudyHours": 12
+    },
+    "minimalPoint": 5,
+    "personalQualitiesMinimum": null,
+    "personalQualitiesMaximum": 10,
+    "author": {
+      "name": "Анна",
+      "height": 1.7,
+      "eyeColor": "GREEN",
+      "location": {
+        "x": 1,
+        "y": 2,
+        "z": 3,
+        "name": "ИТМО"
+      }
+    }
+  },
+  {
+    "name": "Изоляция",
+    "description": null,
+    "coordinates": {
+      "x": 2,
+      "y": 1.5
+    },
+    "difficulty": "HARD",
+    "discipline": {
+      "name": "Информационные системы",
+      "selfStudyHours": 12
+    },
+    "minimalPoint": 5,
+    "personalQualitiesMinimum": null,
+    "personalQualitiesMaximum": 10,
+    "author": {
+      "name": "Анна",
+      "height": 1.7,
+      "eyeColor": "GREEN",
+      "location": {
+        "x": 1,
+        "y": 2,
+        "z": 3,
+        "name": "ИТМО"
+      }
+    }
+  }
+]

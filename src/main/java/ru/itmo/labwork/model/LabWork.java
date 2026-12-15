@@ -20,6 +20,8 @@ public class LabWork implements Serializable {
     @Column(nullable = false)
     private long version;
 
+    public long getVersion() { return version; }
+
     @NotBlank
     @Column(nullable = false)
     private String name;

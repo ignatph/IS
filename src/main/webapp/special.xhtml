@@ -10,11 +10,7 @@
     <h:outputStylesheet name="css/style.css"/>
 </h:head>
 <h:body>
-    <div class="menu">
-        <h:link value="Список" outcome="/index"/>
-        <h:link value="Создать" outcome="/create"/>
-        <h:link value="Спец. операции" outcome="/special"/>
-    </div>
+    <ui:include src="/WEB-INF/includes/menu.xhtml"/>
     <ui:include src="/WEB-INF/includes/deletion-notice.xhtml"/>
  <div class="content">
         <h1>Спец. операции</h1>
