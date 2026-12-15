@@ -4,14 +4,14 @@ import ru.itmo.labwork.model.LabWork;
 import ru.itmo.labwork.service.LabWorkService;
 
 import javax.ejb.EJB;
-import javax.enterprise.context.SessionScoped;
+import javax.faces.view.ViewScoped;
 import javax.inject.Named;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 
 @Named("listBean")
-@SessionScoped
+@ViewScoped
 public class ListBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -40,7 +40,7 @@ public class ListBean implements Serializable {
             items = service.page(page * SIZE, SIZE, filterCol, filterVal, sortCol, sortAsc);
             msg = null;
         } catch (Exception e) {
-            msg = "ошибка: " + e.getMessage();
+            msg = LabWorkService.errorMessage(e);
             items = Collections.emptyList();
         }
     }
@@ -72,17 +72,6 @@ public class ListBean implements Serializable {
             page--;
             refresh();
         }
-    }
-
-    public String delete(Integer id) {
-        try {
-            service.delete(id);
-            msg = "удалён id=" + id;
-            refresh();
-        } catch (Exception e) {
-            msg = "ошибка: " + e.getMessage();
-        }
-        return null;
     }
 
     public int getPageNum() {

@@ -4,14 +4,14 @@ import ru.itmo.labwork.model.LabWork;
 import ru.itmo.labwork.service.LabWorkService;
 
 import javax.ejb.EJB;
-import javax.enterprise.context.RequestScoped;
+import javax.faces.view.ViewScoped;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.inject.Named;
 import java.io.Serializable;
 
 @Named("viewBean")
-@RequestScoped
+@ViewScoped
 public class ViewBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -22,10 +22,14 @@ public class ViewBean implements Serializable {
     private Integer id;
     private LabWork labWork;
 
+    private boolean missing;
+    public boolean isMissing() { return missing; }
+    public void refresh() { load(); }
     public void load() {
         if (id != null) {
             labWork = service.find(id);
-            if (labWork == null) {
+            missing = labWork == null;
+            if (missing) {
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, "Объект не найден", null));
             }

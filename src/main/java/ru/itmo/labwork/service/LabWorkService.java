@@ -8,11 +8,29 @@ import ru.itmo.labwork.model.*;
 import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.persistence.EntityManager;
+import javax.persistence.OptimisticLockException;
 import javax.persistence.PersistenceContext;
 import java.util.List;
 
 @Stateless
 public class LabWorkService {
+
+    private static final List<LabWork> deletedWorks = new java.util.ArrayList<>();
+
+    public void rememberDeletion(LabWork work) {
+        synchronized (deletedWorks) { deletedWorks.add(work); }
+    }
+
+    public int deletionCount() {
+        synchronized (deletedWorks) { return deletedWorks.size(); }
+    }
+
+    public List<LabWork> deletionsSince(int index) {
+        synchronized (deletedWorks) {
+            return new java.util.ArrayList<>(deletedWorks.subList(index, deletedWorks.size()));
+        }
+    }
+
 
     @PersistenceContext(unitName = "labworkPU")
     private EntityManager em;
@@ -26,21 +44,57 @@ public class LabWorkService {
     @EJB
     private SpecialDao special;
 
+    public List<Location> allLocations() { return aux.allLocations(); }
+    public Location findLocation(Integer id) { return aux.findLocation(id); }
+    public List<Coordinates> freeCoordinates(Integer id) { return aux.freeCoordinates(id); }
+    public Coordinates findCoordinates(Integer id) { return aux.findCoordinates(id); }
+
+    public static String errorMessage(Exception error) {
+        for (Throwable t = error; t != null; t = t.getCause()) {
+            if (t instanceof OptimisticLockException) {
+                return "Данные уже изменились. Откройте форму заново и повторите изменения.";
+            }
+            if (t instanceof IllegalArgumentException) return t.getMessage();
+        }
+        return "Не удалось выполнить операцию. Проверьте поля и обновите страницу.";
+    }
+
     public LabWork find(Integer id) {
         return dao.find(id);
     }
 
     public void create(LabWork lw) {
+        if (lw.getCoordinates() != null && lw.getCoordinates().getId() != null) {
+            Coordinates c = em.find(Coordinates.class, lw.getCoordinates().getId());
+            if (c == null) throw new IllegalArgumentException("Координаты не найдены");
+            lw.setCoordinates(c);
+        }
+        if (lw.getDiscipline() != null && lw.getDiscipline().getId() != null) {
+            Discipline d = em.find(Discipline.class, lw.getDiscipline().getId());
+            if (d == null) throw new IllegalArgumentException("Дисциплина не найдена");
+            lw.setDiscipline(d);
+        }
+        if (lw.getAuthor() != null && lw.getAuthor().getId() != null) {
+            Person a = em.find(Person.class, lw.getAuthor().getId());
+            if (a == null) throw new IllegalArgumentException("Автор не найден");
+            lw.setAuthor(a);
+        } else if (lw.getAuthor() != null && lw.getAuthor().getLocation() != null
+                && lw.getAuthor().getLocation().getId() != null) {
+            Location loc = em.find(Location.class, lw.getAuthor().getLocation().getId());
+            if (loc == null) throw new IllegalArgumentException("Локация не найдена");
+            lw.getAuthor().setLocation(loc);
+        }
         check(lw);
         dao.create(lw);
     }
 
     public LabWork update(LabWork lw) {
+        if (dao.find(lw.getId()) == null) throw new IllegalArgumentException("Работа уже удалена. Вернитесь к списку.");
         check(lw);
         return dao.update(lw);
     }
 
-    public void delete(Integer id) {
+    public LabWork delete(Integer id) {
         LabWork lw = dao.find(id);
         if (lw == null) {
             throw new IllegalArgumentException("нет объекта id=" + id);
@@ -91,6 +145,8 @@ public class LabWorkService {
                 }
             }
         }
+        em.flush();
+        return lw;
     }
 
     public long count(String col, String val) {
@@ -153,13 +209,13 @@ public class LabWorkService {
                 || lw.getDiscipline().getName().trim().isEmpty()) {
             throw new IllegalArgumentException("нужна discipline");
         }
-        if (lw.getMinimalPoint() <= 0) {
+        if (!Double.isFinite(lw.getMinimalPoint()) || lw.getMinimalPoint() <= 0) {
             throw new IllegalArgumentException("minimalPoint > 0");
         }
-        if (lw.getPersonalQualitiesMinimum() != null && lw.getPersonalQualitiesMinimum() <= 0) {
+        if (lw.getPersonalQualitiesMinimum() != null && (!Float.isFinite(lw.getPersonalQualitiesMinimum()) || lw.getPersonalQualitiesMinimum() <= 0)) {
             throw new IllegalArgumentException("pqMin > 0 или null");
         }
-        if (lw.getPersonalQualitiesMaximum() <= 0) {
+        if (!Double.isFinite(lw.getPersonalQualitiesMaximum()) || lw.getPersonalQualitiesMaximum() <= 0) {
             throw new IllegalArgumentException("pqMax > 0");
         }
         if (lw.getAuthor() == null
@@ -170,7 +226,7 @@ public class LabWorkService {
         if (lw.getAuthor().getEyeColor() == null) {
             throw new IllegalArgumentException("нужен eyeColor");
         }
-        if (lw.getAuthor().getHeight() <= 0) {
+        if (!Double.isFinite(lw.getAuthor().getHeight()) || lw.getAuthor().getHeight() <= 0) {
             throw new IllegalArgumentException("height > 0");
         }
         if (lw.getAuthor().getLocation() != null) {

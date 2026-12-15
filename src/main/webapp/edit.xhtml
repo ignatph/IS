@@ -4,15 +4,16 @@
       xmlns:h="http://xmlns.jcp.org/jsf/html"
       xmlns:f="http://xmlns.jcp.org/jsf/core"
       xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+    <f:metadata>
+        <f:viewParam name="id" value="#{editBean.id}"/>
+        <f:viewAction action="#{editBean.initEdit}"/>
+    </f:metadata>
 <h:head>
     <title>Изменить</title>
     <h:outputStylesheet name="css/style.css"/>
 </h:head>
 <h:body>
-    <f:metadata>
-        <f:viewParam name="id" value="#{editBean.id}"/>
-        <f:viewAction action="#{editBean.initEdit}"/>
-    </f:metadata>
+
 
     <div class="menu">
         <h:link value="Список" outcome="/index"/>
@@ -21,7 +22,9 @@
     </div>
 
     <div class="content">
-        <h1>Изменить ##{editBean.id}</h1>
+        <dialog id="editDialog" class="edit-dialog" aria-labelledby="editTitle">
+        <h1 id="editTitle">Изменить работу №#{editBean.id}</h1>
+        <ui:include src="/WEB-INF/includes/deletion-notice.xhtml"/>
         <h:messages styleClass="error"/>
         <h:form styleClass="form-grid" rendered="#{editBean.labWork != null}">
             <ui:include src="/WEB-INF/includes/labwork-form.xhtml"/>
@@ -30,6 +33,19 @@
                 <h:commandButton value="Отмена" action="#{editBean.cancel}" immediate="true" styleClass="btn"/>
             </div>
         </h:form>
+        <h:link value="Вернуться к списку" outcome="/index"/>
+        </dialog>
     </div>
+    <script type="text/javascript">
+        (function () {
+            var dialog = document.getElementById('editDialog');
+            if (typeof dialog.showModal === 'function') dialog.showModal();
+            else dialog.setAttribute('open', 'open');
+            dialog.addEventListener('cancel', function (event) {
+                event.preventDefault();
+                window.location.href = '#{request.contextPath}/index.xhtml';
+            });
+        })();
+    </script>
 </h:body>
 </html>

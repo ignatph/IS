@@ -12,6 +12,10 @@ public class Coordinates implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
+    @Version
+    @Column(nullable = false)
+    private long version;
+
     @NotNull
     @Column(nullable = false)
     private Integer x;

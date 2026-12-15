@@ -2,7 +2,9 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
       xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <f:metadata><f:viewAction action="#{specialBean.refreshDiscs}"/></f:metadata>
 <h:head>
     <title>Спец. операции</title>
     <h:outputStylesheet name="css/style.css"/>
@@ -13,63 +15,84 @@
         <h:link value="Создать" outcome="/create"/>
         <h:link value="Спец. операции" outcome="/special"/>
     </div>
-
-    <div class="content">
+    <ui:include src="/WEB-INF/includes/deletion-notice.xhtml"/>
+ <div class="content">
         <h1>Спец. операции</h1>
-        <h:messages styleClass="error"/>
-        <h:outputText value="#{specialBean.info}" styleClass="info" rendered="#{not empty specialBean.info}"/>
+        <h:messages id="specialMessages" styleClass="error"/>
+        <h:panelGroup id="specialInfo"><h:outputText value="#{specialBean.info}" styleClass="info"/></h:panelGroup>
 
-        <h:form>
+        <h:form id="nameForm">
             <div class="section">
                 <h2>1. name содержит</h2>
-                <h:inputText value="#{specialBean.namePart}"/>
-                <h:commandButton value="Найти" action="#{specialBean.findName}" styleClass="btn"/>
+                <h:inputText value="#{specialBean.namePart}"><f:ajax event="change" execute="@this"/></h:inputText>
+                <h:commandButton value="Найти" action="#{specialBean.findName}" styleClass="btn"><f:ajax execute="@form" render=":specialMessages :specialInfo result0"/></h:commandButton>
+                <h:panelGroup id="result0">
                 <h:dataTable value="#{specialBean.byName}" var="lw" styleClass="data"
                              rendered="#{not empty specialBean.byName}">
                     <h:column><f:facet name="header">id</f:facet>#{lw.id}</h:column>
-                    <h:column><f:facet name="header">name</f:facet>#{lw.name}</h:column>
+                    <h:column><f:facet name="header">name</f:facet><h:outputText value="#{lw.name}"/></h:column>
                     <h:column><f:facet name="header">difficulty</f:facet>#{lw.difficulty}</h:column>
                 </h:dataTable>
+                </h:panelGroup>
             </div>
-
+        </h:form>
+        <h:form id="descForm">
             <div class="section">
                 <h2>2. description начинается с</h2>
-                <h:inputText value="#{specialBean.descStart}"/>
-                <h:commandButton value="Найти" action="#{specialBean.findDesc}" styleClass="btn"/>
+                <h:inputText value="#{specialBean.descStart}"><f:ajax event="change" execute="@this"/></h:inputText>
+                <h:commandButton value="Найти" action="#{specialBean.findDesc}" styleClass="btn"><f:ajax execute="@form" render=":specialMessages :specialInfo result1"/></h:commandButton>
+                <h:panelGroup id="result1">
                 <h:dataTable value="#{specialBean.byDesc}" var="lw" styleClass="data"
                              rendered="#{not empty specialBean.byDesc}">
                     <h:column><f:facet name="header">id</f:facet>#{lw.id}</h:column>
-                    <h:column><f:facet name="header">name</f:facet>#{lw.name}</h:column>
-                    <h:column><f:facet name="header">description</f:facet>#{lw.description}</h:column>
+                    <h:column><f:facet name="header">name</f:facet><h:outputText value="#{lw.name}"/></h:column>
+                    <h:column><f:facet name="header">description</f:facet><h:outputText value="#{lw.description}"/></h:column>
                 </h:dataTable>
+                </h:panelGroup>
             </div>
-
+        </h:form>
+        <h:form id="pqForm">
             <div class="section">
                 <h2>3. уникальные personalQualitiesMinimum</h2>
-                <h:commandButton value="Показать" action="#{specialBean.loadPq}" styleClass="btn"/>
+                <h:commandButton value="Показать" action="#{specialBean.loadPq}" styleClass="btn"><f:ajax execute="@form" render=":specialMessages :specialInfo result2"/></h:commandButton>
+                <h:panelGroup id="result2">
                 <h:dataTable value="#{specialBean.pqMins}" var="v" styleClass="data"
                              rendered="#{not empty specialBean.pqMins}">
-                    <h:column><f:facet name="header">value</f:facet>#{v}</h:column>
+                    <h:column><f:facet name="header">value</f:facet><h:outputText value="#{v == null ? 'не задано (NULL)' : v}"/></h:column>
                 </h:dataTable>
+                </h:panelGroup>
             </div>
-
+        </h:form>
+        <h:form id="lowerForm">
             <div class="section">
                 <h2>4. понизить difficulty</h2>
-                id: <h:inputText value="#{specialBean.lowerId}" size="6"/>
-                шагов: <h:inputText value="#{specialBean.steps}" size="4"/>
-                <h:commandButton value="Ок" action="#{specialBean.lowerDiff}" styleClass="btn"/>
+                id: <h:inputText value="#{specialBean.lowerId}" size="6" required="true" requiredMessage="Укажите ID работы" converterMessage="ID должен быть целым числом"><f:validateLongRange minimum="1"/></h:inputText>
+                шагов: <h:inputText value="#{specialBean.steps}" size="4" required="true" requiredMessage="Укажите число шагов" converterMessage="Число шагов должно быть целым"><f:validateLongRange minimum="0"/></h:inputText>
+                <h:commandButton value="Ок" action="#{specialBean.lowerDiff}" styleClass="btn"><f:ajax execute="@form" render=":specialMessages :specialInfo"/></h:commandButton>
             </div>
-
+        </h:form>
+        <h:form id="hardestForm">
             <div class="section">
-                <h2>5. 10 самых сложных к дисциплине</h2>
+                <h2>5. Перенести 10 самых сложных работ в дисциплину</h2>
                 <h:selectOneMenu value="#{specialBean.discId}">
                     <f:selectItem itemValue="#{null}" itemLabel="--"/>
                     <f:selectItems value="#{specialBean.discs}" var="d"
                                    itemValue="#{d.id}" itemLabel="#{d.id}: #{d.name}"/>
                 </h:selectOneMenu>
-                <h:commandButton value="Ок" action="#{specialBean.addHardest}" styleClass="btn"/>
+                <h:commandButton value="Ок" action="#{specialBean.addHardest}" styleClass="btn"><f:ajax execute="@form" render=":specialMessages :specialInfo"/></h:commandButton>
             </div>
         </h:form>
+        <h:form id="specialRefresh">
+            <h:commandButton id="poll" value="Обновить результаты" style="display:none" action="#{specialBean.refreshResults}">
+                <f:ajax execute="@this" render=":nameForm:result0 :descForm:result1 :pqForm:result2"/>
+            </h:commandButton>
+        </h:form>
     </div>
+    <script type="text/javascript">
+        setInterval(function () {
+            var b = document.getElementById('specialRefresh:poll');
+            if (b) b.click();
+        }, 5000);
+    </script>
 </h:body>
 </html>

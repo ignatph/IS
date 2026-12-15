@@ -32,6 +32,23 @@ public class EditBean implements Serializable {
 
     private List<Discipline> discs;
     private List<Person> persons;
+    private List<Location> locations;
+    private List<Coordinates> coordinatesOptions;
+    private Integer locationId;
+    private Integer coordinatesId;
+    private boolean useExistingLocation;
+    private boolean useExistingCoordinates;
+    public List<Location> getLocations() { return locations; }
+    public List<Coordinates> getCoordinatesOptions() { return coordinatesOptions; }
+    public Integer getLocationId() { return locationId; }
+    public void setLocationId(Integer id) { locationId = id; }
+    public Integer getCoordinatesId() { return coordinatesId; }
+    public void setCoordinatesId(Integer id) { coordinatesId = id; }
+    public boolean isUseExistingLocation() { return useExistingLocation; }
+    public void setUseExistingLocation(boolean value) { useExistingLocation = value; }
+    public boolean isUseExistingCoordinates() { return useExistingCoordinates; }
+    public void setUseExistingCoordinates(boolean value) { useExistingCoordinates = value; }
+
 
     public void initCreate() {
         if (labWork != null) {
@@ -92,7 +109,7 @@ public class EditBean implements Serializable {
     public String save() {
         try {
             link();
-            if (!useLoc && labWork.getAuthor() != null) {
+            if (!useAuth && !useLoc && labWork.getAuthor() != null) {
                 labWork.getAuthor().setLocation(null);
             }
             if (edit) {
@@ -102,7 +119,7 @@ public class EditBean implements Serializable {
             }
             return "/index.xhtml?faces-redirect=true";
         } catch (Exception e) {
-            err(e.getMessage() != null ? e.getMessage() : e.toString());
+            err(LabWorkService.errorMessage(e));
             return null;
         }
     }
@@ -112,6 +129,16 @@ public class EditBean implements Serializable {
     }
 
     private void link() {
+        if (useExistingCoordinates) {
+            Coordinates c = coordinatesId == null ? null : service.findCoordinates(coordinatesId);
+            if (c == null) throw new IllegalArgumentException("Выберите доступные координаты.");
+            labWork.setCoordinates(c);
+        }
+        if (!useAuth && useLoc && useExistingLocation) {
+            Location loc = locationId == null ? null : service.findLocation(locationId);
+            if (loc == null) throw new IllegalArgumentException("Выберите существующую локацию.");
+            labWork.getAuthor().setLocation(loc);
+        }
         if (useDisc) {
             if (discId == null) {
                 throw new IllegalArgumentException("выбери дисциплину");
@@ -125,7 +152,7 @@ public class EditBean implements Serializable {
             if (labWork.getDiscipline() == null) {
                 labWork.setDiscipline(new Discipline());
             }
-            labWork.getDiscipline().setId(null);
+            
         }
 
         if (useAuth) {
@@ -141,9 +168,8 @@ public class EditBean implements Serializable {
             if (labWork.getAuthor() == null) {
                 labWork.setAuthor(new Person());
             }
-            labWork.getAuthor().setId(null);
-            if (labWork.getAuthor().getLocation() != null) {
-                labWork.getAuthor().getLocation().setId(null);
+            if (useLoc && labWork.getAuthor().getLocation() == null) {
+                labWork.getAuthor().setLocation(new Location());
             }
         }
     }
@@ -151,6 +177,8 @@ public class EditBean implements Serializable {
     private void loadLists() {
         discs = service.allDiscs();
         persons = service.allPersons();
+        locations = service.allLocations();
+        coordinatesOptions = service.freeCoordinates(labWork.getCoordinates().getId());
     }
 
     private void err(String m) {
@@ -219,6 +247,7 @@ public class EditBean implements Serializable {
     }
 
     public void setUseLoc(boolean useLoc) {
+        if (useLoc && labWork.getAuthor().getLocation() == null) labWork.getAuthor().setLocation(new Location());
         this.useLoc = useLoc;
     }
 

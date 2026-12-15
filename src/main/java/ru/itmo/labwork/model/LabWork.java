@@ -13,7 +13,12 @@ public class LabWork implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Positive
     private Integer id;
+
+    @Version
+    @Column(nullable = false)
+    private long version;
 
     @NotBlank
     @Column(nullable = false)
@@ -21,7 +26,7 @@ public class LabWork implements Serializable {
 
     @NotNull
     @OneToOne(cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "coordinates_id", nullable = false)
+    @JoinColumn(name = "coordinates_id", nullable = false, unique = true)
     private Coordinates coordinates;
 
     @NotNull
@@ -29,6 +34,7 @@ public class LabWork implements Serializable {
     @Column(name = "creation_date", nullable = false)
     private ZonedDateTime creationDate;
 
+    @Column(columnDefinition = "TEXT")
     private String description;
 
     @NotNull
@@ -45,6 +51,7 @@ public class LabWork implements Serializable {
     @Column(name = "minimal_point", nullable = false)
     private double minimalPoint;
 
+    @Positive
     @Column(name = "personal_qualities_minimum")
     private Float personalQualitiesMinimum;
 

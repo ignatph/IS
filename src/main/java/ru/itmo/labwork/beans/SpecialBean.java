@@ -6,7 +6,7 @@ import ru.itmo.labwork.service.LabWorkService;
 
 import javax.annotation.PostConstruct;
 import javax.ejb.EJB;
-import javax.enterprise.context.SessionScoped;
+import javax.faces.view.ViewScoped;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.inject.Named;
@@ -15,7 +15,7 @@ import java.util.Collections;
 import java.util.List;
 
 @Named("specialBean")
-@SessionScoped
+@ViewScoped
 public class SpecialBean implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -25,6 +25,8 @@ public class SpecialBean implements Serializable {
 
     private String namePart;
     private String descStart;
+    private String nameQuery;
+    private String descQuery;
     private Integer lowerId;
     private int steps = 1;
     private Integer discId;
@@ -34,6 +36,9 @@ public class SpecialBean implements Serializable {
     private List<Float> pqMins = Collections.emptyList();
     private List<Discipline> discs = Collections.emptyList();
     private String info;
+    private boolean searchedName;
+    private boolean searchedDesc;
+    private boolean requestedPq;
 
     @PostConstruct
     public void init() {
@@ -41,6 +46,8 @@ public class SpecialBean implements Serializable {
     }
 
     public void findName() {
+        searchedName = true;
+        nameQuery = namePart;
         try {
             byName = service.byName(namePart == null ? "" : namePart);
             info = "найдено: " + byName.size();
@@ -50,6 +57,8 @@ public class SpecialBean implements Serializable {
     }
 
     public void findDesc() {
+        searchedDesc = true;
+        descQuery = descStart;
         try {
             byDesc = service.byDesc(descStart == null ? "" : descStart);
             info = "найдено: " + byDesc.size();
@@ -59,6 +68,7 @@ public class SpecialBean implements Serializable {
     }
 
     public void loadPq() {
+        requestedPq = true;
         try {
             pqMins = service.uniqPqMin();
             info = "уник. pqMin: " + pqMins.size();
@@ -79,6 +89,15 @@ public class SpecialBean implements Serializable {
         }
     }
 
+    public void refreshResults() {
+        try {
+            if (searchedName) byName = service.byName(nameQuery == null ? "" : nameQuery);
+            if (searchedDesc) byDesc = service.byDesc(descQuery == null ? "" : descQuery);
+            if (requestedPq) pqMins = service.uniqPqMin();
+        } catch (Exception e) { err(e); }
+    }
+    public void refreshDiscs() { discs = service.allDiscs(); }
+
     public void addHardest() {
         try {
             if (discId == null) {
@@ -94,7 +113,7 @@ public class SpecialBean implements Serializable {
 
     private void err(Exception e) {
         FacesContext.getCurrentInstance().addMessage(null,
-                new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), null));
+                new FacesMessage(FacesMessage.SEVERITY_ERROR, LabWorkService.errorMessage(e), null));
         info = null;
     }
 

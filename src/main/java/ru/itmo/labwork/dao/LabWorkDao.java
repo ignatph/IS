@@ -30,19 +30,22 @@ public class LabWorkDao {
         String jpql = "SELECT COUNT(l) FROM LabWork l WHERE 1=1";
         if (col != null && val != null && !val.trim().isEmpty()) {
             if ("name".equals(col)) {
-                jpql += " AND LOWER(l.name) LIKE LOWER(:fv)";
+                jpql += " AND LOCATE(LOWER(:fv), LOWER(l.name)) > 0";
             } else if ("description".equals(col)) {
-                jpql += " AND l.description IS NOT NULL AND LOWER(l.description) LIKE LOWER(:fv)";
+                jpql += " AND l.description IS NOT NULL AND LOCATE(LOWER(:fv), LOWER(l.description)) > 0";
+            } else if ("difficulty".equals(col)) {
+                jpql += " AND l.difficulty IN :difficulties";
             } else if ("discipline".equals(col)) {
-                jpql += " AND LOWER(l.discipline.name) LIKE LOWER(:fv)";
+                jpql += " AND LOCATE(LOWER(:fv), LOWER(l.discipline.name)) > 0";
             } else if ("author".equals(col)) {
-                jpql += " AND LOWER(l.author.name) LIKE LOWER(:fv)";
+                jpql += " AND LOCATE(LOWER(:fv), LOWER(l.author.name)) > 0";
             }
         }
         TypedQuery<Long> q = em.createQuery(jpql, Long.class);
         if (jpql.contains(":fv")) {
-            q.setParameter("fv", "%" + val.trim() + "%");
+            q.setParameter("fv", val.trim());
         }
+        if (jpql.contains(":difficulties")) q.setParameter("difficulties", matchingDifficulties(val));
         return q.getSingleResult();
     }
 
@@ -50,13 +53,15 @@ public class LabWorkDao {
         String jpql = "SELECT l FROM LabWork l WHERE 1=1";
         if (col != null && val != null && !val.trim().isEmpty()) {
             if ("name".equals(col)) {
-                jpql += " AND LOWER(l.name) LIKE LOWER(:fv)";
+                jpql += " AND LOCATE(LOWER(:fv), LOWER(l.name)) > 0";
             } else if ("description".equals(col)) {
-                jpql += " AND l.description IS NOT NULL AND LOWER(l.description) LIKE LOWER(:fv)";
+                jpql += " AND l.description IS NOT NULL AND LOCATE(LOWER(:fv), LOWER(l.description)) > 0";
+            } else if ("difficulty".equals(col)) {
+                jpql += " AND l.difficulty IN :difficulties";
             } else if ("discipline".equals(col)) {
-                jpql += " AND LOWER(l.discipline.name) LIKE LOWER(:fv)";
+                jpql += " AND LOCATE(LOWER(:fv), LOWER(l.discipline.name)) > 0";
             } else if ("author".equals(col)) {
-                jpql += " AND LOWER(l.author.name) LIKE LOWER(:fv)";
+                jpql += " AND LOCATE(LOWER(:fv), LOWER(l.author.name)) > 0";
             }
         }
         String dir = asc ? "ASC" : "DESC";
@@ -77,12 +82,21 @@ public class LabWorkDao {
         } else {
             jpql += " ORDER BY l.id " + dir;
         }
+        jpql += ", l.id ASC";
         TypedQuery<LabWork> q = em.createQuery(jpql, LabWork.class);
         if (jpql.contains(":fv")) {
-            q.setParameter("fv", "%" + val.trim() + "%");
+            q.setParameter("fv", val.trim());
         }
+        if (jpql.contains(":difficulties")) q.setParameter("difficulties", matchingDifficulties(val));
         q.setFirstResult(from);
         q.setMaxResults(size);
         return q.getResultList();
+    }
+    private java.util.List<ru.itmo.labwork.model.Difficulty> matchingDifficulties(String value) {
+        java.util.List<ru.itmo.labwork.model.Difficulty> result = new java.util.ArrayList<>();
+        for (ru.itmo.labwork.model.Difficulty d : ru.itmo.labwork.model.Difficulty.values())
+            if (d.name().toLowerCase(java.util.Locale.ROOT).contains(value.trim().toLowerCase(java.util.Locale.ROOT))) result.add(d);
+        if (result.isEmpty()) result.add(null);
+        return result;
     }
 }

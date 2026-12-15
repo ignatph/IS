@@ -36,9 +36,7 @@ public class SpecialDao {
                 .getResultList();
         List<Float> res = new ArrayList<>();
         for (Number v : vals) {
-            if (v != null) {
-                res.add(v.floatValue());
-            }
+            res.add(v == null ? null : v.floatValue());
         }
         return res;
     }

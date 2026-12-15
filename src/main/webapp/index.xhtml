@@ -2,23 +2,25 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
       xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <f:metadata>
+        <f:viewAction action="#{listBean.refresh}"/>
+    </f:metadata>
 <h:head>
     <title>Список LabWork</title>
     <h:outputStylesheet name="css/style.css"/>
 </h:head>
 <h:body>
-    <f:metadata>
-        <f:viewAction action="#{listBean.refresh}"/>
-    </f:metadata>
+
 
     <div class="menu">
         <h:link value="Список" outcome="/index"/>
         <h:link value="Создать" outcome="/create"/>
         <h:link value="Спец. операции" outcome="/special"/>
     </div>
-
-    <div class="content">
+    <ui:include src="/WEB-INF/includes/deletion-notice.xhtml"/>
+ <div class="content">
         <h1>LabWork</h1>
 
         <h:form id="mainForm">
@@ -32,6 +34,7 @@
                 <h:selectOneMenu value="#{listBean.filterCol}">
                     <f:selectItem itemValue="name" itemLabel="name"/>
                     <f:selectItem itemValue="description" itemLabel="description"/>
+                    <f:selectItem itemValue="difficulty" itemLabel="difficulty"/>
                     <f:selectItem itemValue="discipline" itemLabel="discipline"/>
                     <f:selectItem itemValue="author" itemLabel="author"/>
                 </h:selectOneMenu>
@@ -51,7 +54,7 @@
                         <f:facet name="header">
                             <h:commandLink value="name" action="#{listBean.sort('name')}"/>
                         </f:facet>
-                        #{lw.name}
+                        <h:outputText value="#{lw.name}"/>
                     </h:column>
                     <h:column>
                         <f:facet name="header">coordinates</f:facet>
@@ -67,7 +70,7 @@
                         <f:facet name="header">
                             <h:commandLink value="description" action="#{listBean.sort('description')}"/>
                         </f:facet>
-                        #{lw.description}
+                        <h:outputText value="#{lw.description}"/>
                     </h:column>
                     <h:column>
                         <f:facet name="header">
@@ -79,7 +82,7 @@
                         <f:facet name="header">
                             <h:commandLink value="discipline" action="#{listBean.sort('discipline')}"/>
                         </f:facet>
-                        #{lw.discipline.name}
+                        <h:outputText value="#{lw.discipline.name}"/>
                     </h:column>
                     <h:column>
                         <f:facet name="header">
@@ -99,7 +102,7 @@
                         <f:facet name="header">
                             <h:commandLink value="author" action="#{listBean.sort('author')}"/>
                         </f:facet>
-                        #{lw.author.name}
+                        <h:outputText value="#{lw.author.name}"/>
                     </h:column>
                     <h:column>
                         <f:facet name="header"> </f:facet>
@@ -111,8 +114,9 @@
                             <f:param name="id" value="#{lw.id}"/>
                         </h:link>
                         |
-                        <h:commandLink value="уд" action="#{listBean.delete(lw.id)}"
-                                       onclick="return confirm('удалить?');"/>
+                        <h:link value="удалить" outcome="/delete">
+                            <f:param name="id" value="#{lw.id}"/>
+                        </h:link>
                     </h:column>
                 </h:dataTable>
 

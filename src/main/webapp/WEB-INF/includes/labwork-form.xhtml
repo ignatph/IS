@@ -22,28 +22,43 @@
         </div>
         <div>
             <h:outputLabel for="mp" value="minimalPoint *"/>
-            <h:inputText id="mp" value="#{editBean.labWork.minimalPoint}" required="true"/>
+            <h:inputText id="mp" value="#{editBean.labWork.minimalPoint}" required="true" converterMessage="Введите число в поле mp"/>
         </div>
         <div>
             <h:outputLabel for="pqmin" value="personalQualitiesMinimum"/>
-            <h:inputText id="pqmin" value="#{editBean.labWork.personalQualitiesMinimum}"/>
+            <h:inputText id="pqmin" value="#{editBean.labWork.personalQualitiesMinimum}" converterMessage="Введите число в поле pqmin"/>
         </div>
         <div>
             <h:outputLabel for="pqmax" value="personalQualitiesMaximum *"/>
-            <h:inputText id="pqmax" value="#{editBean.labWork.personalQualitiesMaximum}" required="true"/>
+            <h:inputText id="pqmax" value="#{editBean.labWork.personalQualitiesMaximum}" required="true" converterMessage="Введите число в поле pqmax"/>
         </div>
     </div>
 
     <div class="section">
         <h2>Coordinates</h2>
+        <h:selectBooleanCheckbox id="useCoordinates" value="#{editBean.useExistingCoordinates}">
+            <f:ajax render="coordinatesBlock"/>
+        </h:selectBooleanCheckbox>
+        <h:outputLabel for="useCoordinates" value=" выбрать существующие свободные координаты"/>
+        <h:panelGroup id="coordinatesBlock">
+        <h:panelGroup rendered="#{editBean.useExistingCoordinates}">
+            <h:selectOneMenu value="#{editBean.coordinatesId}" required="true" requiredMessage="Выберите координаты">
+                <f:selectItem itemValue="#{null}" itemLabel="--"/>
+                <f:selectItems value="#{editBean.coordinatesOptions}" var="c" itemValue="#{c.id}" itemLabel="#{c.id}: #{c}"/>
+            </h:selectOneMenu>
+            <p>Координаты принадлежат одной работе: доступны свободные координаты и координаты текущей работы.</p>
+        </h:panelGroup>
+        <h:panelGroup rendered="#{not editBean.useExistingCoordinates}">
         <div>
             <h:outputLabel for="cx" value="x *"/>
-            <h:inputText id="cx" value="#{editBean.labWork.coordinates.x}" required="true"/>
+            <h:inputText id="cx" value="#{editBean.labWork.coordinates.x}" required="true" converterMessage="Введите число в поле cx"/>
         </div>
         <div>
             <h:outputLabel for="cy" value="y *"/>
-            <h:inputText id="cy" value="#{editBean.labWork.coordinates.y}" required="true"/>
+            <h:inputText id="cy" value="#{editBean.labWork.coordinates.y}" required="true" converterMessage="Введите число в поле cy"/>
         </div>
+        </h:panelGroup>
+        </h:panelGroup>
     </div>
 
     <div class="section">
@@ -52,7 +67,7 @@
             <h:selectBooleanCheckbox id="useDisc" value="#{editBean.useDisc}">
                 <f:ajax render="discBlock"/>
             </h:selectBooleanCheckbox>
-            <h:outputLabel for="useDisc" value=" взять существующую"/>
+            <h:outputLabel for="useDisc" value=" использовать существующую (снимите для ввода или редактирования)"/>
         </div>
         <h:panelGroup id="discBlock">
             <h:panelGroup rendered="#{editBean.useDisc}">
@@ -65,11 +80,11 @@
             <h:panelGroup rendered="#{not editBean.useDisc}">
                 <div>
                     <h:outputLabel for="dname" value="name *"/>
-                    <h:inputText id="dname" value="#{editBean.labWork.discipline.name}"/>
+                    <h:inputText id="dname" value="#{editBean.labWork.discipline.name}" required="true" requiredMessage="Заполните обязательное поле"/>
                 </div>
                 <div>
                     <h:outputLabel for="dhours" value="selfStudyHours"/>
-                    <h:inputText id="dhours" value="#{editBean.labWork.discipline.selfStudyHours}"/>
+                    <h:inputText id="dhours" value="#{editBean.labWork.discipline.selfStudyHours}" converterMessage="Введите число в поле dhours"/>
                 </div>
             </h:panelGroup>
         </h:panelGroup>
@@ -77,11 +92,12 @@
 
     <div class="section">
         <h2>Author</h2>
+        <p>Изменение существующего автора или дисциплины затронет все работы, использующие этот объект.</p>
         <div>
             <h:selectBooleanCheckbox id="useAuth" value="#{editBean.useAuth}">
                 <f:ajax render="authBlock"/>
             </h:selectBooleanCheckbox>
-            <h:outputLabel for="useAuth" value=" взять существующего"/>
+            <h:outputLabel for="useAuth" value=" использовать существующего (снимите для ввода или редактирования)"/>
         </div>
         <h:panelGroup id="authBlock">
             <h:panelGroup rendered="#{editBean.useAuth}">
@@ -94,11 +110,11 @@
             <h:panelGroup rendered="#{not editBean.useAuth}">
                 <div>
                     <h:outputLabel for="aname" value="name *"/>
-                    <h:inputText id="aname" value="#{editBean.labWork.author.name}"/>
+                    <h:inputText id="aname" value="#{editBean.labWork.author.name}" required="true" requiredMessage="Заполните обязательное поле"/>
                 </div>
                 <div>
                     <h:outputLabel for="eye" value="eyeColor *"/>
-                    <h:selectOneMenu id="eye" value="#{editBean.labWork.author.eyeColor}">
+                    <h:selectOneMenu id="eye" value="#{editBean.labWork.author.eyeColor}" required="true" requiredMessage="Укажите цвет глаз">
                         <f:selectItems value="#{editBean.colors}" var="c" itemValue="#{c}" itemLabel="#{c}"/>
                     </h:selectOneMenu>
                 </div>
@@ -111,7 +127,7 @@
                 </div>
                 <div>
                     <h:outputLabel for="height" value="height *"/>
-                    <h:inputText id="height" value="#{editBean.labWork.author.height}"/>
+                    <h:inputText id="height" value="#{editBean.labWork.author.height}" required="true" requiredMessage="Заполните обязательное поле" converterMessage="Введите число в поле height"/>
                 </div>
                 <div>
                     <h:outputLabel for="nat" value="nationality"/>
@@ -128,22 +144,36 @@
                 </div>
                 <h:panelGroup id="locBlock">
                     <h:panelGroup rendered="#{editBean.useLoc}">
+                        <h:selectBooleanCheckbox id="existingLoc" value="#{editBean.useExistingLocation}">
+                            <f:ajax render="locationChoice"/>
+                        </h:selectBooleanCheckbox>
+                        <h:outputLabel for="existingLoc" value=" выбрать существующую локацию"/>
+                        <h:panelGroup id="locationChoice">
+                        <h:panelGroup rendered="#{editBean.useExistingLocation}">
+                            <h:selectOneMenu value="#{editBean.locationId}" required="true" requiredMessage="Выберите локацию">
+                                <f:selectItem itemValue="#{null}" itemLabel="--"/>
+                                <f:selectItems value="#{editBean.locations}" var="loc" itemValue="#{loc.id}" itemLabel="#{loc.id}: #{loc}"/>
+                            </h:selectOneMenu>
+                        </h:panelGroup>
+                        <h:panelGroup rendered="#{not editBean.useExistingLocation}">
                         <div>
                             <h:outputLabel for="lx" value="x *"/>
-                            <h:inputText id="lx" value="#{editBean.labWork.author.location.x}"/>
+                            <h:inputText id="lx" value="#{editBean.labWork.author.location.x}" required="true" requiredMessage="Заполните обязательное поле" converterMessage="Введите число в поле lx"/>
                         </div>
                         <div>
                             <h:outputLabel for="ly" value="y *"/>
-                            <h:inputText id="ly" value="#{editBean.labWork.author.location.y}"/>
+                            <h:inputText id="ly" value="#{editBean.labWork.author.location.y}" required="true" requiredMessage="Заполните обязательное поле" converterMessage="Введите число в поле ly"/>
                         </div>
                         <div>
                             <h:outputLabel for="lz" value="z *"/>
-                            <h:inputText id="lz" value="#{editBean.labWork.author.location.z}"/>
+                            <h:inputText id="lz" value="#{editBean.labWork.author.location.z}" required="true" requiredMessage="Заполните обязательное поле" converterMessage="Введите число в поле lz"/>
                         </div>
                         <div>
                             <h:outputLabel for="lname" value="name"/>
                             <h:inputText id="lname" value="#{editBean.labWork.author.location.name}"/>
                         </div>
+                        </h:panelGroup>
+                        </h:panelGroup>
                     </h:panelGroup>
                 </h:panelGroup>
             </h:panelGroup>

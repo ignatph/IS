@@ -2,34 +2,40 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
       xmlns:f="http://xmlns.jcp.org/jsf/core">
+    <f:metadata>
+        <f:viewParam name="id" value="#{viewBean.id}"/>
+        <f:viewAction action="#{viewBean.load}"/>
+    </f:metadata>
 <h:head>
     <title>Просмотр LabWork</title>
     <h:outputStylesheet name="css/style.css"/>
 </h:head>
 <h:body>
-    <f:metadata>
-        <f:viewParam name="id" value="#{viewBean.id}"/>
-        <f:viewAction action="#{viewBean.load}"/>
-    </f:metadata>
+
 
     <div class="menu">
         <h:link value="Список LabWork" outcome="/index"/>
         <h:link value="Создать" outcome="/create"/>
         <h:link value="Спец. операции" outcome="/special"/>
     </div>
-
-    <div class="content">
+    <ui:include src="/WEB-INF/includes/deletion-notice.xhtml"/>
+ <div class="content">
         <h1>Просмотр LabWork</h1>
         <h:messages styleClass="error"/>
 
+        <h:panelGroup id="card" layout="block">
+        <h:panelGroup rendered="#{viewBean.missing}">
+            <p class="error">Работа удалена или не существует. Вернитесь к списку.</p>
+        </h:panelGroup>
         <h:panelGroup rendered="#{viewBean.labWork != null}">
             <div class="section">
                 <h2>LabWork</h2>
                 <p><b>id:</b> #{viewBean.labWork.id}</p>
-                <p><b>name:</b> #{viewBean.labWork.name}</p>
+                <p><b>name:</b> <h:outputText value="#{viewBean.labWork.name}"/></p>
                 <p><b>creationDate:</b> #{viewBean.labWork.creationDate}</p>
-                <p><b>description:</b> #{viewBean.labWork.description}</p>
+                <p><b>description:</b> <h:outputText value="#{viewBean.labWork.description}"/></p>
                 <p><b>difficulty:</b> #{viewBean.labWork.difficulty}</p>
                 <p><b>minimalPoint:</b> #{viewBean.labWork.minimalPoint}</p>
                 <p><b>personalQualitiesMinimum:</b> #{viewBean.labWork.personalQualitiesMinimum}</p>
@@ -45,14 +51,14 @@
             <div class="section">
                 <h2>Discipline</h2>
                 <p><b>id:</b> #{viewBean.labWork.discipline.id}</p>
-                <p><b>name:</b> #{viewBean.labWork.discipline.name}</p>
+                <p><b>name:</b> <h:outputText value="#{viewBean.labWork.discipline.name}"/></p>
                 <p><b>selfStudyHours:</b> #{viewBean.labWork.discipline.selfStudyHours}</p>
             </div>
 
             <div class="section">
                 <h2>Author (Person)</h2>
                 <p><b>id:</b> #{viewBean.labWork.author.id}</p>
-                <p><b>name:</b> #{viewBean.labWork.author.name}</p>
+                <p><b>name:</b> <h:outputText value="#{viewBean.labWork.author.name}"/></p>
                 <p><b>eyeColor:</b> #{viewBean.labWork.author.eyeColor}</p>
                 <p><b>hairColor:</b> #{viewBean.labWork.author.hairColor}</p>
                 <p><b>height:</b> #{viewBean.labWork.author.height}</p>
@@ -65,16 +71,31 @@
                 <p><b>x:</b> #{viewBean.labWork.author.location.x}</p>
                 <p><b>y:</b> #{viewBean.labWork.author.location.y}</p>
                 <p><b>z:</b> #{viewBean.labWork.author.location.z}</p>
-                <p><b>name:</b> #{viewBean.labWork.author.location.name}</p>
+                <p><b>name:</b> <h:outputText value="#{viewBean.labWork.author.location.name}"/></p>
             </h:panelGroup>
 
             <h:form>
                 <h:link value="Изменить" outcome="/edit" styleClass="btn">
                     <f:param name="id" value="#{viewBean.labWork.id}"/>
                 </h:link>
+                <h:link value="Удалить" outcome="/delete" styleClass="btn">
+                    <f:param name="id" value="#{viewBean.labWork.id}"/>
+                </h:link>
                 <h:link value="Назад к списку" outcome="/index" styleClass="btn"/>
             </h:form>
         </h:panelGroup>
+        </h:panelGroup>
+        <h:form id="viewRefresh">
+            <h:commandButton id="poll" value="Обновить карточку" style="display:none" action="#{viewBean.refresh}">
+                <f:ajax execute="@this" render=":card"/>
+            </h:commandButton>
+        </h:form>
     </div>
+    <script type="text/javascript">
+        setInterval(function () {
+            var b = document.getElementById('viewRefresh:poll');
+            if (b) b.click();
+        }, 5000);
+    </script>
 </h:body>
 </html>
